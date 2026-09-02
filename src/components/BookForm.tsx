@@ -27,26 +27,51 @@ interface FieldConfig {
   options?: { value: string; label: string }[]; //array of objects with value(what is stored) and label(what user sees)
 }
 
-const EMPTY_FORM: IFormValues = { //clearForm basically
-  title: "", author: "", isbn: "",
-  publicationDate: "", genre: "", type: "", extra: "",
+const EMPTY_FORM: IFormValues = {
+  //clearForm basically
+  title: "",
+  author: "",
+  isbn: "",
+  publicationDate: "",
+  genre: "",
+  type: "",
+  extra: "",
 };
 
 //FIELDS array drives the form rendering — each object maps to one form input
 const FIELDS: FieldConfig[] = [
-  { key: "title", label: "Book Title", type: "text", placeholder: "e.g. The Great Gatsby" },
-  { key: "author", label: "Author", type: "text", placeholder: "e.g. F. Scott Fitzgerald" },
-  { key: "isbn", label: "ISBN Number", type: "text", placeholder: "9780743274 (10 or 13 digits)" },
+  {
+    key: "title",
+    label: "Book Title",
+    type: "text",
+    placeholder: "e.g. The Great Gatsby",
+  },
+  {
+    key: "author",
+    label: "Author",
+    type: "text",
+    placeholder: "e.g. F. Scott Fitzgerald",
+  },
+  {
+    key: "isbn",
+    label: "ISBN Number",
+    type: "text",
+    placeholder: "9780743274 (10 or 13 digits)",
+  },
   { key: "publicationDate", label: "Publication Date", type: "date" },
   {
-    key: "genre", label: "Genre", type: "select",
+    key: "genre",
+    label: "Genre",
+    type: "select",
     options: [
       { value: "", label: "Select genre" },
-      ...GENRES.map(g => ({ value: g, label: g })), //spread GENRES array into dropdown options
+      ...GENRES.map((g) => ({ value: g, label: g })), //spread GENRES array into dropdown options
     ],
   },
   {
-    key: "type", label: "Book Type", type: "select",
+    key: "type",
+    label: "Book Type",
+    type: "select",
     options: [
       { value: "", label: "Select Type" },
       { value: "Printed", label: "Printed" },
@@ -57,7 +82,15 @@ const FIELDS: FieldConfig[] = [
 ];
 
 //all fields that must be filled before submitting
-const REQUIRED_FIELDS: FieldKey[] = ["title", "author", "isbn", "publicationDate", "genre", "type", "extra"];
+const REQUIRED_FIELDS: FieldKey[] = [
+  "title",
+  "author",
+  "isbn",
+  "publicationDate",
+  "genre",
+  "type",
+  "extra",
+];
 
 //reusable CSS classes — inputClass changes border color based on validation error
 const inputClass = (hasError: boolean) =>
@@ -66,7 +99,12 @@ const inputClass = (hasError: boolean) =>
 const labelClass = "block text-sm font-medium mb-1";
 const errorClass = "text-red-500 text-sm mt-1";
 
-export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }: BookFormProps) {
+export default function BookForm({
+  editingBook,
+  isbnExists,
+  onSubmit,
+  onCancel,
+}: BookFormProps) {
   const [values, setValues] = useState<IFormValues>(EMPTY_FORM); //single state object for all form fields instead of separate useState for each
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({}); //Partial means not all fields need to have an error
 
@@ -74,17 +112,22 @@ export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }
 
   //when editingBook changes, fill form with its data or clear it
   useEffect(() => {
-    setValues(editingBook ? {
-      title: editingBook.title,
-      author: editingBook.author,
-      isbn: editingBook.isbn,
-      publicationDate: editingBook.publicationDate,
-      genre: editingBook.genre,
-      type: editingBook.type,
-      extra: editingBook.type === "Printed"
-        ? String(editingBook.pageCount ?? "") //pageCount for printed books
-        : editingBook.fileSize ?? "", //fileSize for ebooks
-    } : EMPTY_FORM);
+    setValues(
+      editingBook
+        ? {
+            title: editingBook.title,
+            author: editingBook.author,
+            isbn: editingBook.isbn,
+            publicationDate: editingBook.publicationDate,
+            genre: editingBook.genre,
+            type: editingBook.type,
+            extra:
+              editingBook.type === "Printed"
+                ? String(editingBook.pageCount ?? "") //pageCount for printed books
+                : (editingBook.fileSize ?? ""), //fileSize for ebooks
+          }
+        : EMPTY_FORM,
+    );
     setErrors({});
   }, [editingBook]);
 
@@ -93,10 +136,11 @@ export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }
     const newErrors: Partial<Record<FieldKey, string>> = {};
 
     //check each required field is not empty
-    REQUIRED_FIELDS.forEach(field => {
+    REQUIRED_FIELDS.forEach((field) => {
       if (field === "extra" && !values.type) return; //skip extra if no book type selected yet
       if (!values[field]?.toString().trim()) {
-        newErrors[field] = `*${FIELDS.find(f => f.key === field)?.label || "This field"} is required`;
+        newErrors[field] =
+          `*${FIELDS.find((f) => f.key === field)?.label || "This field"} is required`;
       }
     });
 
@@ -128,13 +172,15 @@ export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }
   };
 
   //unified handler for all inputs — updates the matching field in the values object
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value } = e.target;
-    setValues(prev => ({
+    setValues((prev) => ({
       ...prev,
       [name]: name === "isbn" ? value.replace(/[^0-9]/g, "") : value, //strip non-numbers from ISBN
     }));
-    setErrors(prev => ({ ...prev, [name]: "" })); //clear error for this field when user types
+    setErrors((prev) => ({ ...prev, [name]: "" })); //clear error for this field when user types
   };
 
   //form submission — validates, confirms, then calls parent's onSubmit
@@ -154,42 +200,56 @@ export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }
 
   //renders a single form field based on its FieldConfig
   const renderField = (field: FieldConfig) => {
-    //dynamic field: shows "File Size (MB)" for ebooks or "Page Count" for printed
+    // Dynamic field
     if (field.type === "dynamic") {
-      if (!values.type) return null; //dont show until user picks a book type
+      if (!values.type) return null;
+
       const isEBook = values.type === "EBook";
+
       return (
         <div key="extra">
-          <label className={labelClass}>
+          <label htmlFor="extra" className={labelClass}>
             {isEBook ? "File Size (MB)" : "Page Count"}
           </label>
+
           <input
+            id="extra"
             name="extra"
             value={values.extra}
             onChange={handleChange}
             placeholder={isEBook ? "e.g. 5" : "e.g. 350"}
             className={inputClass(!!errors.extra)}
           />
+
           {errors.extra && <p className={errorClass}>{errors.extra}</p>}
         </div>
       );
     }
 
-    //regular field: renders text input, date input, or select dropdown
+    // Regular fields
     return (
       <div key={field.key}>
-        <label className={labelClass}>{field.label}</label>
+        <label htmlFor={field.key} className={labelClass}>
+          {field.label}
+        </label>
+
         {field.type === "select" ? (
           <select
+            id={field.key}
             name={field.key}
             value={values[field.key]}
             onChange={handleChange}
             className={inputClass(!!errors[field.key])}
           >
-            {field.options?.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {field.options?.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         ) : (
           <input
+            id={field.key}
             type={field.type}
             name={field.key}
             value={values[field.key]}
@@ -198,6 +258,7 @@ export default function BookForm({ editingBook, isbnExists, onSubmit, onCancel }
             className={inputClass(!!errors[field.key])}
           />
         )}
+
         {errors[field.key] && <p className={errorClass}>{errors[field.key]}</p>}
       </div>
     );
