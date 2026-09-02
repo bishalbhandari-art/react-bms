@@ -1,9 +1,10 @@
-import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig as defineVitestConfig } from "vitest/config";
+import { defineConfig } from "vitest/config";
 
-export default defineVitestConfig({
+export default defineConfig({
+  base: "/react-bms/",
+
   plugins: [react(), tailwindcss()],
 
   test: {
