@@ -1,4 +1,4 @@
-import type { IBook } from "../types/interfaces";
+import type { IBook } from "../types/interfaces.js";
 
 interface BookCardProps {
   book: IBook;
